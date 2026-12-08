@@ -71,9 +71,11 @@ html.touch .q .ch span{min-height:6cqw;font-size:2.8cqw!important;display:flex;a
 @media (orientation:portrait) and (max-width:760px){html.touch #rot{display:grid;position:fixed;inset:0;z-index:99;background:#0b0e1c;color:#fff;place-content:center;justify-items:center;gap:18px;text-align:center;font:800 20px "Be Vietnam Pro",sans-serif;padding:30px}}
 .ioshint{position:absolute;left:18cqw;right:24cqw;top:.7cqw;background:#ffffff1c;border-radius:1cqw;padding:.6cqw 1.2cqw;font-size:1.35cqw;line-height:1.35;display:none;align-items:center;gap:1cqw;z-index:3}
 .ioshint b{flex:1;font-weight:700}.ioshint button{font:900 1.6cqw sans-serif;background:none;border:0;color:#fff;cursor:pointer;padding:.4cqw .8cqw}
-html.touch .ioshint{right:24cqw}html.touch:not(.x) #qrp1{display:none}html.touch #sl0 h3::after{content:' · máy này'}html.touch .chip{font-size:2.3cqw}
+html.touch .ioshint{right:24cqw}
+html.touch.iosweb,html.touch.iosweb body{overflow-y:auto;height:auto}html.touch.iosweb body{min-height:calc(100vh + 160px)}
+html.touch #tv{height:100vh;height:100dvh}html.touch .bigbtn{font-size:2.4cqw;white-space:nowrap}html.touch:not(.x) #qrp1{display:none}html.touch #sl0 h3::after{content:' · máy này'}html.touch .chip{font-size:2.3cqw}
 .world,canvas.lay{will-change:transform}
-.lowq .mist{filter:none!important;animation:none!important;opacity:.35}.lowq .swing,.lowq .shim{animation:none!important}.lowq #vortex{mix-blend-mode:normal;-webkit-mask:none;mask:none;opacity:.45!important}.lowq #giant{filter:brightness(0) invert(1)!important}.lowq .q,.lowq .hp,.lowq .av,.lowq .clock{box-shadow:none!important}
+.lowq .mist{filter:none!important;animation:none!important;opacity:.35}.lowq .swing,.lowq .shim{animation:none!important}.lowq #vortex{mix-blend-mode:normal;-webkit-mask:none;mask:none}.lowq #giant{filter:brightness(0) invert(1)!important}.lowq .q,.lowq .hp,.lowq .av,.lowq .clock{box-shadow:none!important}
 </style>
 
 <div id="tv"><div id="rot"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M21 12a9 9 0 0 1-9 9" stroke="#ffd35a"/><path d="M12 21l2-2M12 21l2 2" stroke="#ffd35a"/></svg><div>Xoay ngang máy để chơi Đấu Trí</div></div><div class="stage" id="stage">
@@ -257,7 +259,7 @@ html.touch .ioshint{right:24cqw}html.touch:not(.x) #qrp1{display:none}html.touch
  <div class="scr" id="hub">
   <div id="hubglow"></div><div id="hubart"><img alt="" src="chars/luu.webp"><img alt="" src="chars/ho.webp"></div>
   <div class="hubtop"><span class="logo">Phòng Game</span><span class="sp"></span><span class="pbadge" id="pb0"><i></i>P1</span><span class="pbadge" id="pb1"><i></i>P2</span><span id="hubclock"></span></div>
-  <div class="ioshint" id="ioshint"><b>Mẹo: bấm nút Chia sẻ rồi chọn "Thêm vào MH chính" để chơi toàn màn hình như app, chơi với máy cả khi không có mạng. Không nghe tiếng thì gạt tắt công tắc im lặng.</b><button id="ioshx" aria-label="Đóng">✕</button></div>
+  <div class="ioshint" id="ioshint"><b>Mẹo: vuốt nhẹ màn hình lên để ẩn thanh Safari. Muốn toàn màn hình hẳn như app: bấm Chia sẻ, chọn "Thêm vào MH chính" rồi mở từ icon. Không nghe tiếng thì gạt tắt công tắc im lặng.</b><button id="ioshx" aria-label="Đóng">✕</button></div>
   <div class="hubinfo"><h2 id="hubtitle">Đấu Trí</h2><p id="hubdesc"></p><button class="bigbtn fo" id="hubgo">Chơi ▶</button></div>
   <div class="qrbox" id="qrhost"><div class="qr" id="qr0"><span>Đang tạo mã…</span></div><div id="qrtxt">Quét bằng điện thoại để cầm tay cầm</div></div>
   <div class="cards" id="cards"></div>
@@ -376,19 +378,19 @@ const TOUCH=!CTRL&&(MODEQ=='touch'||(MODEQ!='tv'&&!TVUA&&navigator.maxTouchPoint
 const Q={low:/[?&]q=low/.test(location.search)?1:0,gfx:'auto'};
 const rnd=(a,b)=>a+Math.random()*(b-a),R=rnd,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let pick=['ho','luu'],turn=0,busy=false,auto=false,sound=true,voiceOn=true,music=true,over=false,qn=1,side=0,stage='pho';
-const stageEl=$('stage'),world=$('world'),cv=$('fx'),cx=cv.getContext('2d'),fcv=$('fc'),gl=CTRL?null:fcv.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:false}),fctx=gl?null:fcv.getContext('2d');
+const stageEl=$('stage'),world=$('world'),cv=$('fx'),cx=cv.getContext('2d');let fcv=$('fc'),gl=CTRL?null:fcv.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:false}),fctx=gl?null:fcv.getContext('2d');
 const W=()=>stageEl.clientWidth,Hh=()=>stageEl.clientHeight;
 $('sptable').innerHTML=K.map(k=>`<tr><td>${C[k].n}</td><td>${C[k].m}: ${C[k].sp}. Tuyệt chiêu: ${C[k].sup}.</td></tr>`).join('');
 
 /* ================= ẢNH NHÂN VẬT: bản gốc, trắng, đỏ, xám, viền màu ================= */
-const IM={};
+const IM={};const lazy=(o,n,f)=>Object.defineProperty(o,n,{configurable:true,get(){const v=f();Object.defineProperty(o,n,{value:v});return v}});
 function variant(img,fn){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const g=c.getContext('2d');g.drawImage(img,0,0);fn(g,c);return c}
 if(!CTRL)K.forEach(k=>{const img=new Image();img.onload=()=>{const o={w:img.naturalWidth,h:img.naturalHeight,base:img};
- o.white=variant(img,(g,c)=>{g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)});
- o.red=variant(img,(g,c)=>{g.globalCompositeOperation='source-atop';g.fillStyle='#ff2a1a';g.globalAlpha=.55;g.fillRect(0,0,c.width,c.height)});
- o.ice=variant(img,(g,c)=>{g.globalCompositeOperation='source-atop';g.fillStyle='#9fdcff';g.globalAlpha=.6;g.fillRect(0,0,c.width,c.height)});
- o.gray=variant(img,(g,c)=>{const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const y=a[i]*.3+a[i+1]*.59+a[i+2]*.11;a[i]=a[i+1]=a[i+2]=y*.9+20}g.putImageData(d,0,0)});
- o.sil=variant(img,(g,c)=>{g.globalCompositeOperation='source-in';g.fillStyle=C[k].c;g.fillRect(0,0,c.width,c.height)});
+ lazy(o,'white',()=>variant(img,(g,c)=>{g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}));
+ lazy(o,'red',()=>variant(img,(g,c)=>{g.globalCompositeOperation='source-atop';g.fillStyle='#ff2a1a';g.globalAlpha=.55;g.fillRect(0,0,c.width,c.height)}));
+ lazy(o,'ice',()=>variant(img,(g,c)=>{g.globalCompositeOperation='source-atop';g.fillStyle='#9fdcff';g.globalAlpha=.6;g.fillRect(0,0,c.width,c.height)}));
+ lazy(o,'gray',()=>variant(img,(g,c)=>{const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const y=a[i]*.3+a[i+1]*.59+a[i+2]*.11;a[i]=a[i+1]=a[i+2]=y*.9+20}g.putImageData(d,0,0)}));
+ lazy(o,'sil',()=>variant(img,(g,c)=>{g.globalCompositeOperation='source-in';g.fillStyle=C[k].c;g.fillRect(0,0,c.width,c.height)}));
  IM[k]=o};img.src=src(k)});
 
 /* ================= ÂM THANH (WebAudio) ================= */
@@ -505,7 +507,7 @@ function stageHTML(id){
   <rect y="512" width="1600" height="150" fill="url(#rv)"/><g class="shim">${sh}</g>${boats}
   <rect y="657" width="1600" height="243" fill="url(#gr)"/>${Array.from({length:16},(_,i)=>`<line x1="${i*104}" y1="657" x2="${i*104-40}" y2="900" stroke="#2a1a18" stroke-width="4"/>`).join('')}<line x1="0" y1="657" x2="1600" y2="657" stroke="#6a4436" stroke-width="4"/></svg><canvas id="amb"></canvas>`}
 let amb=[],actx=null,acv=null;
-function setStage(id){stage=id;$('bg').innerHTML=stageHTML(id);acv=$('amb');actx=acv.getContext('2d');sizeAll();amb=[];
+function setStage(id){stage=id;if(acv){acv.width=acv.height=0}$('bg').innerHTML=stageHTML(id);acv=$('amb');actx=acv.getContext('2d');sizeAll();amb=[];
  document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s==id));$('stgname').textContent='Sàn đấu: '+STG[id]}
 $('stages').innerHTML=Object.keys(STG).map(k=>`<button data-s="${k}">${STG[k]}</button>`).join('');
 $('stages').onclick=e=>{const b=e.target.closest('button');if(b)setStage(b.dataset.s)};
@@ -652,7 +654,7 @@ function drawBamboo(g,s,h){g.fillStyle='#4caf6a';g.fillRect(-s/2,-h,s,h);g.fillS
 function drawIcicle(g,s){const gr=g.createLinearGradient(0,-s,0,s);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#7fc4ff');g.fillStyle=gr;g.beginPath();g.moveTo(-s*.22,-s);g.lineTo(s*.22,-s);g.lineTo(0,s);g.closePath();g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
 
 /* ================= VẼ NHÂN VẬT BẰNG CARD ĐỒ HỌA (WebGL) ================= */
-let GLP=null;const TEX={},hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+let GLP=null;let TEX={},hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 if(gl){const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};const pr=gl.createProgram();
  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;attribute vec2 q;uniform vec2 r;varying vec2 v;void main(){v=q;vec2 z=p/r*2.0-1.0;gl_Position=vec4(z.x,-z.y,0.0,1.0);}'));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D t;uniform float a,fl,ti,gr,ic,sl;uniform vec3 sc;void main(){vec4 c=texture2D(t,v);if(c.a<0.004)discard;vec3 k=c.rgb;float g=dot(k,vec3(.3,.59,.11))*.9+.08;k=mix(k,vec3(g),gr);k=mix(k,k*vec3(.7,.88,1.0)+vec3(.18,.28,.38),ic*.6);k=mix(k,vec3(1.0,.16,.1),ti*.42);k=mix(k,vec3(1.0),fl);k=mix(k,sc,sl);gl_FragColor=vec4(k,c.a*a);}'));
@@ -674,6 +676,12 @@ function shadows(g){P.forEach(F=>{const io=IM[F.k];if(!io||F.alpha<.05)return;co
 /* sprite dựng sẵn cho lửa và chớp sáng (đỡ tốn tính toán mỗi khung) */
 const SPR={};(()=>{const mk=(stops)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,64,64);return c};
  SPR.flame=mk([[0,'#fff6c2'],[.35,'#ffb23a'],[.7,'#e8401c'],[1,'rgba(200,32,46,0)']]);SPR.flash=mk([[0,'#fff'],[.4,'rgba(255,255,255,.55)'],[1,'rgba(255,255,255,0)']])})();
+/* card đồ họa bị iOS thu hồi: chuyển sang vẽ dự phòng, không đơ */
+function glFallback(){if(!gl&&fctx)return;const old=fcv,n=document.createElement('canvas');n.id=old.id;n.className=old.className;n.style.cssText=old.style.cssText;old.replaceWith(n);old.width=old.height=0;
+ fcv=n;gl=null;GLP=null;TEX={};fctx=n.getContext('2d');sizeAll();console.warn('gl fallback')}
+if(fcv&&!CTRL){fcv.addEventListener('webglcontextlost',e=>{e.preventDefault();glFallback()});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){if(gl&&gl.isContextLost())glFallback();sizeAll()}});
+ addEventListener('pageshow',()=>{if(gl&&gl.isContextLost())glFallback();sizeAll()})}
 /* đồ họa nhẹ */
 function setLow(v,msg){Q.low=v?1:0;$('tv').classList.toggle('lowq',!!v);sizeAll();if(msg)toast(msg,1800)}
 let ema=.016,slowT=0;
@@ -880,7 +888,7 @@ async function superMove(A,D){const w=W(),h=Hh(),d=A.dir,k=A.k,c=C[k],sfx=$('sfx
  $('eyename').animate([{opacity:0,transform:'translateX(20%)'},{opacity:1,transform:'none'}],{duration:300,delay:150,fill:'forwards'});
  await sleep(850);eye.animate([{opacity:1,transform:'scaleY(1)'},{opacity:0,transform:'scaleY(0)'}],{duration:140,fill:'forwards'});
  // 3
- S('charge',1.3);voice(A,'super',1);fade($('dark'),0,1,200);$('vortex').animate([{opacity:0,transform:'rotate(0)'},{opacity:.7,transform:'rotate(200deg)',offset:.3},{opacity:.9,transform:'rotate(720deg)'}],{duration:1300,fill:'forwards'});
+ S('charge',1.3);voice(A,'super',1);fade($('dark'),0,1,200);$('vortex').animate([{opacity:0,transform:'rotate(0)'},{opacity:Q.low?.3:.7,transform:'rotate(200deg)',offset:.3},{opacity:Q.low?.45:.9,transform:'rotate(720deg)'}],{duration:1300,fill:'forwards'});
  pose(A,{sy:.84,sx:1.1,lean:-.15,rise:.5});tw(A,{aura:1},300);
  for(let i=0;i<5;i++)setTimeout(()=>{const q=frect(A);chargeAt(q.cx,q.y+q.h*.55,i%2?'#fff':c.c)},i*220);
  await sleep(1000);
@@ -926,7 +934,10 @@ async function koFall(A,D){const w=W(),d=A.dir,io=IM[D.k],h=FH(),iw=h*io.w/io.h,
  for(let j=0;j<3;j++){const r=frect(A);for(let s=0;s<14;s++)add({shape:'dot',x:r.cx,y:r.y+r.h*.4,vx:R(-6,6)*w/1000,vy:R(-9,-3)*w/1000,g:.3*w/1000,s:R(3,6)*w/1000,c:[C[A.k].c,'#ffd35a','#fff'][s%3],max:45});
   pose(A,{rise:1.2,sy:1.08});await tw(A,{y:-.06},220,E.out);await tw(A,{y:0},200,E.in);A.cur.sy=.86;pose(A,{rise:0,sy:1});await sleep(120)}}
 
-function reset(){over=false;busy=false;baseTS=1;qn=1;tweens=[];hooks=[];parts=[];
+function cleanFx(){document.querySelectorAll('#sfx,#sfx *,#ban,#ban2,#mvn,#cmb0,#cmb1,#world,#toast').forEach(e=>{e.getAnimations().forEach(x=>x.cancel())});
+ document.querySelectorAll('#sfx>*').forEach(e=>{e.style.opacity='';e.style.transform=''});['cmb0','cmb1'].forEach(id=>{const e=$(id);if(e)e.style.opacity=0});
+ const sc=$('shat');if(sc)sc.getContext('2d').clearRect(0,0,sc.width,sc.height);ghosts.length=0;stopUntil=0;trauma=0;cmbN=0;cmbD=0;clearTimeout(cmbT)}
+function reset(){over=false;busy=false;baseTS=1;qn=1;tweens=[];hooks=[];parts=[];cleanFx();
  P.forEach((F,i)=>{Object.assign(F,{k:pick[i],hp:100,x:F.x0,px:F.x0,y:0,py:0,rot:0,piv:.42,alpha:1,flash:0,tint:0,ice:0,gray:0,aura:0,hold:0,front:0,rolling:0,dir:i?-1:1});rest(F);Object.assign(F.cur,F.tg);for(const k in F.vel)F.vel[k]=0;
   $('nm'+(i+1)).textContent=C[F.k].n;$('av'+(i+1)).style.backgroundImage=`url(${src(F.k)})`});hud();question();$('clock').textContent='10';$('qbox').style.opacity=1}
 /* ================= GAME: trạng thái, màn hình, điều hướng ================= */
@@ -1137,14 +1148,17 @@ function controller(){document.body.innerHTML='';const st=document.createElement
   setInterval(()=>up({t:me<0?'hello':'ping',cid}),3000);
   setTimeout(()=>{if(me<0)msg('Chưa thấy TV. Kiểm tra TV còn mở màn có mã QR, rồi quét lại mã mới nhất.')},15000)})}
 
-window.__dbg=()=>({s:G.screen,st:G.state,a:G.Q?G.Q.a:-1,hp:P.map(p=>p.hp),qn});
+window.__gfx=(lose)=>{if(lose&&gl){const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}return{gl:!!gl,ctx:!!fctx}};window.__dbg=()=>({s:G.screen,st:G.state,a:G.Q?G.Q.a:-1,hp:P.map(p=>p.hp),qn});
 /* ================= KHỞI ĐỘNG ================= */
 if(CTRL){controller()}else{
  $('sel').classList.add('off');setStage('pho');drawSel();show('hub');
  if(Q.low)setLow(1);
  try{if('serviceWorker' in navigator&&location.protocol=='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
  const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;let hid=0;try{hid=localStorage.getItem('dt-ioshint')}catch(e){}
- if(IOS&&!standalone&&!hid)$('ioshint').style.display='flex';$('ioshx').onclick=()=>{$('ioshint').style.display='none';try{localStorage.setItem('dt-ioshint','1')}catch(e){}};
+ if(IOS&&!standalone&&!hid)$('ioshint').style.display='flex';
+ if(TOUCH&&IOS&&!standalone)document.documentElement.classList.add('iosweb');
+ const goFS=()=>{if(!TOUCH||standalone)return;const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(!rf||document.fullscreenElement||document.webkitFullscreenElement)return;if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return;try{const r=rf.call(de);if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+ ['hubgo','stgo','selgo','ragain'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',goFS)});$('ioshx').onclick=()=>{$('ioshint').style.display='none';try{localStorage.setItem('dt-ioshint','1')}catch(e){}};
  if(TOUCH)lobby();
  const sp=()=>startNet();if(document.readyState=='complete')setTimeout(sp,300);else addEventListener('load',()=>setTimeout(sp,300));
  $('fs').onclick=()=>{const t=$('tv');try{document.fullscreenElement?document.exitFullscreen():(t.requestFullscreen||t.webkitRequestFullscreen).call(t)}catch(e){}};
