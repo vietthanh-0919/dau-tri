@@ -381,7 +381,11 @@ html.touch #chess .ctop .chip{font-size:1.4cqw;padding:.4cqw 1.2cqw}
 #vres{position:absolute;right:3cqw;bottom:4cqw;width:38cqw;box-sizing:border-box;z-index:9;display:none;background:#141824ee;border:.25cqw solid #ffffff33;border-radius:1.6cqw;padding:1.4cqw 2cqw;text-align:center;box-shadow:0 1.4cqw 3cqw #000a}
 #vres.on{display:block}#vres h2{margin:0 0 .4cqw;font-size:2.6cqw;font-weight:900}#vres p{margin:0 0 1.2cqw;font-size:1.5cqw;font-weight:800;opacity:.85}
 #vres .rbtns{display:flex;gap:.8cqw;justify-content:center}#vres .bigbtn{font-size:1.6cqw;padding:.8cqw 1.8cqw}
-#chess .clead{height:14cqw}
+#chess .clead{height:17cqw;transition:transform .2s}
+#vboard .vp{left:4%;right:4%;bottom:4%;top:4%;height:auto}#vboard .vp::before{display:none}
+.vi{width:100%;height:100%;display:block;filter:drop-shadow(0 .25cqw .2cqw #0008)}
+.vpn{font-size:1.25cqw;font-weight:900;color:var(--tc);min-height:1.7cqw;margin-top:-.2cqw}
+
 #cres .bigbtn{font-size:1.6cqw;padding:.8cqw 1.8cqw}
 </style>
  <!-- SẢNH -->
@@ -458,9 +462,9 @@ html.touch #chess .ctop .chip{font-size:1.4cqw;padding:.4cqw 1.2cqw}
  <!-- CỜ VUA: BÀN CỜ -->
  <div class="scr off" id="chess">
   <div class="ctop"><button class="chip fo" id="vquit">◀ Thoát</button><button class="chip fo" id="vundo">↶ Đi lại</button><span id="vinfo"></span></div>
-  <div class="cside" id="vs0"><div class="cwho"></div><div class="cteam"></div><div class="vlv"></div><img class="clead" alt=""><div class="vcapt">Quân đã ăn</div><div class="vcap"></div><div class="cturn"></div><div class="cscore">0</div></div>
+  <div class="cside" id="vs0"><div class="cwho"></div><div class="cteam"></div><div class="vlv"></div><img class="clead" alt=""><div class="vpn"></div><div class="vcapt">Quân đã ăn</div><div class="vcap"></div><div class="cturn"></div><div class="cscore">0</div></div>
   <div class="vboard" id="vboard"></div>
-  <div class="cside r" id="vs1"><div class="cwho"></div><div class="cteam"></div><div class="vlv"></div><img class="clead" alt=""><div class="vcapt">Quân đã ăn</div><div class="vcap"></div><div class="cturn"></div><div class="cscore">0</div></div>
+  <div class="cside r" id="vs1"><div class="cwho"></div><div class="cteam"></div><div class="vlv"></div><img class="clead" alt=""><div class="vpn"></div><div class="vcapt">Quân đã ăn</div><div class="vcap"></div><div class="cturn"></div><div class="cscore">0</div></div>
   <div id="vmini"></div>
   <div id="vkl"></div>
   <div id="vres"><h2 id="vrt"></h2><p id="vrs"></p><div class="rbtns"><button class="bigbtn fo" id="vagain">Ván mới ▶</button><button class="bigbtn ghost fo" id="vteam">Đổi đội</button><button class="bigbtn ghost fo" id="vhub">Về sảnh</button></div></div>
@@ -1409,6 +1413,7 @@ function controller(){document.body.innerHTML='';const st=document.createElement
  .vg b.sel{box-shadow:inset 0 0 0 3px #2fd36a,inset 0 0 0 200px #4dff8855}
  .vg b.dt::after{content:'';position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:#178a45c0;z-index:3}
  .vg b.dx::after{content:'';position:absolute;inset:6%;border-radius:50%;border:3px solid #e5484d;z-index:3}
+ .vg b .vi{position:absolute;inset:5%;width:90%;height:90%;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 1px #0007)}
  .vg b img{position:absolute;left:4%;width:92%;bottom:3%;height:112%;object-fit:contain;object-position:50% 100%;pointer-events:none;z-index:2}
  .fb{position:fixed;inset:0;display:grid;place-items:center;font:900 54px system-ui;pointer-events:none;opacity:0;transition:opacity .2s}`;document.head.appendChild(st);
  document.body.insertAdjacentHTML('beforeend','<div class="top"><span class="p" id="cp">Đang kết nối…</span><span id="cn"></span><span class="s" id="cs"></span></div><div id="main"><div class="msg">Đang kết nối với TV…</div></div><div class="fb" id="fbx"></div>');
@@ -1417,7 +1422,7 @@ function controller(){document.body.innerHTML='';const st=document.createElement
  function vmark(){const g=main.querySelector('.vg');if(!g||!vm)return;const m=vm,cells=g.children,tg=new Set();if(vsel>=0)m.mv.forEach(x=>{if((x>>6)==vsel)tg.add(x&63)});
   for(let k=0;k<64;k++){const i=m.flip?63-k:k,c=cells[k],ch=m.b[i],r=i>>3,cc=i&7;c.dataset.i=i;
    c.className=((r+cc)&1?'d':'l')+(m.last.includes(i)?' lm':'')+(i==m.chk?' ck':'')+(i==vsel?' sel':'')+(tg.has(i)&&m.hint?(ch=='.'?' dt':' dx'):'');
-   if(c.dataset.p!==ch){c.dataset.p=ch;c.innerHTML=ch=='.'?'':`<img src="chars/army/${m.tk[ch==ch.toLowerCase()?1:0]}/${VIM[ch.toLowerCase()]}.webp" alt="">`}}}
+   if(c.dataset.p!==ch){c.dataset.p=ch;c.innerHTML=ch=='.'?'':vIcon(m.tk[ch==ch.toLowerCase()?1:0],' pnbrqk'.indexOf(ch.toLowerCase()))}}}
 
  const msg=t=>{main.innerHTML='<div class="msg"></div>';main.firstChild.textContent=t};
  const up=m=>{try{mc&&mc.connected&&mc.publish(TP(CTRL)+'/tv',JSON.stringify(m))}catch(e){}};
@@ -1653,6 +1658,16 @@ function vBest(S0,lvl,ms,rnd){const S={b:Int8Array.from(S0.b),turn:S0.turn,cr:S0
  return best}
 
 /* ================= CỜ VUA ================= */
+/* --- quân cờ dạng icon phẳng, màu theo đội --- */
+const VPC={luu:['#ff5a1f','#7a1e05'],mac:['#33343d','#0e0e12'],truc:['#2f9e5a','#0f3d22'],ho:['#f2b400','#5a3a00'],suong:['#eef7ff','#3d6f96'],lam:['#2f6fd6','#0d2a66']};
+const VSH={1:'<circle cx="50" cy="31" r="13"/><path d="M36 79C36 61 42 53 46 47h8c4 6 10 14 10 32z"/><ellipse cx="50" cy="47" rx="12" ry="4.5"/>',
+ 4:'<path d="M26 17h12v8h6v-8h12v8h6v-8h12v25H26z"/><path d="M31 42h38l3 37H28z"/>',
+ 3:'<circle cx="50" cy="14" r="6"/><path d="M50 21c14 10 16 26 8 36H42c-8-10-6-26 8-36z"/><path d="M41 57h18l6 22H35z"/><path d="M55 30l-9 13" fill="none" stroke-width="4"/>',
+ 2:'<path d="M31 79c0-15 9-22 13-28-8 0-16 2-20-4-2-6 6-16 16-22l2-11 8 8c14 0 22 14 20 30-2 12-2 18 0 27z"/><circle cx="44" cy="34" r="3.5" class="e"/>',
+ 5:'<path d="M24 31l10 22 6-27 10 24 10-24 6 27 10-22-6 32H30z"/><circle cx="24" cy="28" r="5"/><circle cx="40" cy="23" r="5"/><circle cx="60" cy="23" r="5"/><circle cx="76" cy="28" r="5"/><path d="M30 63h40l-4 16H34z"/>',
+ 6:'<path d="M46 6h8v8h7v7h-7v9h-8v-9h-7v-7h7z"/><path d="M28 42c0-10 12-13 22-7 10-6 22-3 22 7l-6 21H34z"/><path d="M34 63h32l3 16H31z"/>'};
+function vIcon(k,t){const[f,o]=VPC[k]||['#888','#222'];return`<svg class="vi" viewBox="0 0 100 100"><g fill="${f}" stroke="${o}" stroke-width="3.5" stroke-linejoin="round">${VSH[t].replace('class="e"',`fill="${o}" stroke="none"`)}<rect x="22" y="79" width="56" height="12" rx="6"/></g><ellipse cx="40" cy="40" rx="6" ry="10" fill="#fff" opacity=".22"/></svg>`}
+
 const VLV=[{n:'Mới tập',a:'4–6 tuổi',bot:[0,.55],hint:1,warn:1,undo:99,d:'máy đánh rất nhẹ tay, hiện ô đi được, báo quân đang bị đe dọa, đi lại thoải mái'},
  {n:'Tập sự',a:'6–8 tuổi',bot:[0,.3],hint:1,warn:0,undo:99,d:'máy đánh nhẹ, hiện ô đi được, đi lại thoải mái'},
  {n:'Khá',a:'8–11 tuổi',bot:[1,null],hint:1,warn:0,undo:3,d:'máy tính trước 2 nước, hiện ô đi được, được đi lại 3 lần mỗi ván'},
@@ -1681,7 +1696,7 @@ function vStart(fresh){vAbort++;if(fresh)VG.score=[0,0];VG.S=vNew();VG.legal=vLe
  VG.rep[vKey(VG.S)]=1;
  const cv=$('chess');cv.style.setProperty('--g0',C[VG.team[0]].c+'40');cv.style.setProperty('--g1',C[VG.team[1]].c+'40');
  [0,1].forEach(s=>{const k=VG.team[s],el=$('vs'+s);el.style.setProperty('--tc',C[k].c);el.querySelector('.cwho').textContent=s==1&&VG.mode=='bot'?'Máy':'Người chơi '+(s+1);
-  el.querySelector('.cteam').textContent='Đội '+C[k].n;el.querySelector('.vlv').textContent=s==1&&VG.mode=='bot'?'Hợp sức cấp '+VLV[VG.lv[0]].n:'Cấp '+vLvOf(s).n;
+  el.querySelector('.vpn').textContent='';clearTimeout(el._t);el.querySelector('.cteam').textContent='Đội '+C[k].n;el.querySelector('.vlv').textContent=s==1&&VG.mode=='bot'?'Hợp sức cấp '+VLV[VG.lv[0]].n:'Cấp '+vLvOf(s).n;
   const im=el.querySelector('.clead');im.src=src(k);im.style.transform=s?'scaleX(-1)':'';el.querySelector('.cscore').textContent=VG.score[s]});
  $('vinfo').textContent=(VG.mode=='bot'?'Bạn đi trước':'Người chơi 1 đi trước')+' · chạm quân rồi chạm ô để đi';
  $('vkl').classList.remove('on');$('vkl').innerHTML='';$('vres').classList.remove('on');$('vmini').innerHTML='';
@@ -1694,7 +1709,7 @@ function vDraw(mv){const Z=VG.S,bd=$('vboard'),me=Z.turn,lv=vLvOf(me),can=vCan(-
  let h='';for(let i=0;i<64;i++){const r=i>>3,c=i&7,p=Z.b[i];let cl='vq '+((r+c)&1?'d':'l');
   if(VG.last&&(i==VG.last[0]||i==VG.last[1]))cl+=' lm';if(i==VG.sel)cl+=' sel';if(i==chk)cl+=' chk';if(thr.has(i))cl+=' thr';if(tg.has(i))cl+=p||tg.get(i).ep?' dotx':' dot';if(i==VG.cur)cl+=' cur';
   h+=`<div class="${cl}" data-q="${i}">${c==0?`<i class="cf">${8-r}</i>`:''}${r==7?`<i class="cr">${'abcdefgh'[c]}</i>`:''}`;
-  if(p){const s=p>>3,t=p&7,k=VG.team[s];h+=`<div class="vp${s?' o':''}" style="--tc:${C[k].c};z-index:${r+2}"><img src="${asrc(k,VIMG[t])}" alt=""><b>${VGLY[t]}</b></div>`}
+  if(p){const s=p>>3,t=p&7,k=VG.team[s];h+=`<div class="vp" style="z-index:${r+2}">${vIcon(k,t)}</div>`}
   h+='</div>'}
  bd.innerHTML=h;bd.classList.toggle('kb',VG.kb);
  if(mv){const el=bd.children[mv.t].querySelector('.vp');if(el){const dr=(mv.f>>3)-(mv.t>>3),dc=(mv.f&7)-(mv.t&7),u=100/1;
@@ -1708,7 +1723,10 @@ function vUI(){const Z=VG.S;[0,1].forEach(s=>{const el=$('vs'+s),on=!VG.over&&Z.
  const u=$('vundo'),who=VG.mode=='bot'?0:1-Z.turn,lv=vLvOf(who);u.style.display=VG.hist.length&&lv.undo>VG.undo[who]&&!VG.over?'':'none';
  u.textContent=lv.undo>=99?'↶ Đi lại':`↶ Đi lại (còn ${lv.undo-VG.undo[who]})`}
 $('vboard').addEventListener('click',e=>{const q=e.target.closest('.vq');if(q){VG.kb=false;vTap(+q.dataset.q,-1)}});
-function vTap(i,p){if(!vCan(p))return;const Z=VG.S,pc=Z.b[i];
+function vShow(side,t,hold){const el=$('vs'+side),im=el.querySelector('.clead'),k=VG.team[side];clearTimeout(el._t);
+ const want=t?asrc(k,VIMG[t]):src(k);if(im.getAttribute('src')!=want){im.src=want;im.animate([{transform:(side?'scaleX(-1) ':'')+'scale(.6)',opacity:.2},{transform:(side?'scaleX(-1) ':'')+'scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.5,.5,1)'})}
+ el.querySelector('.vpn').textContent=t?VNAME[t]+' · Đội '+C[k].n:'';if(t&&!hold)el._t=setTimeout(()=>vShow(side,0),2200)}
+function vTap(i,p){const Z=VG.S,pc=Z.b[i];if(pc&&(p<0||vCan(p)))vShow(pc>>3,pc&7,(pc>>3)==Z.turn&&vCan(p));if(!vCan(p))return;
  if(VG.sel>=0){const m=VG.legal.find(m=>m.f==VG.sel&&m.t==i);if(m){vPlay(m);return}}
  if(pc&&(pc>>3)==Z.turn&&VG.legal.some(m=>m.f==i)){VG.sel=i==VG.sel?-1:i;S('tick');vDraw();return}
  if(pc&&(pc>>3)==Z.turn){S('buzz');mini0(Z.turn,VIMG[pc&7],'Quân này chưa đi được');}
@@ -1718,7 +1736,7 @@ function mini0(s,p,t){const k=VG.team[s],m=$('vmini');m.innerHTML=`<div class="c
 /* --- đi quân --- */
 async function vPlay(m){if(VG.busy)return;const tk=vAbort,Z=VG.S,side=Z.turn,p=Z.b[m.f];
  VG.hist.push({b:Int8Array.from(Z.b),turn:Z.turn,cr:Z.cr,ep:Z.ep,half:Z.half,kings:Z.kings.slice(),last:VG.last,caps:[VG.caps[0].slice(),VG.caps[1].slice()],rep:Object.assign({},VG.rep)});
- const cap=m.x?m.x:0;vMake(Z,m);VG.last=[m.f,m.t];VG.sel=-1;if(cap)VG.caps[side].push(cap&7);
+ const cap=m.x?m.x:0;vShow(side,p&7);vMake(Z,m);VG.last=[m.f,m.t];VG.sel=-1;if(cap)VG.caps[side].push(cap&7);
  const key=vKey(Z);VG.rep[key]=(VG.rep[key]||0)+1;VG.legal=vLegal(Z);
  VG.busy=true;vDraw(m);S(cap?'hit1':'step');sync();
  if(cap&&VG.fx!='off'){await cSleep(280);if(tk!=vAbort)return;await vCap(side,p&7,cap&7,()=>tk==vAbort,VG.fx=='fast');if(tk!=vAbort)return}

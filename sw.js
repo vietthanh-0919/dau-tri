@@ -1,4 +1,4 @@
-const V='dautri-v7';
+const V='dautri-v8';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./chars/mac.webp','./chars/luu.webp','./chars/truc.webp','./chars/ho.webp','./chars/suong.webp','./chars/lam.webp',...['luu','mac','truc','ho','suong','lam'].map(k=>'./chars/army/'+k+'/tok.webp')];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!=V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
