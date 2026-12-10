@@ -335,6 +335,13 @@ html.touch #caro .ctop .chip{font-size:1.4cqw;padding:.4cqw 1.2cqw}
 #cres h2{margin:0 0 .4cqw;font-size:2.8cqw;font-weight:900}
 #cres p{margin:0 0 1.2cqw;font-size:1.6cqw;font-weight:800;opacity:.85}
 #cres .rbtns{display:flex;gap:.8cqw;justify-content:center}
+#qrov{position:absolute;inset:0;z-index:30;display:none;place-items:center;background:#000d}#qrov.on{display:grid}
+#qrov .box{background:#fff;color:#141824;border-radius:2cqw;padding:2cqw 2.4cqw;text-align:center;width:44cqw}
+#qrov .qr{width:26cqw;height:26cqw;margin:0 auto 1.2cqw;display:grid;place-items:center;background:#f2f2f2;border-radius:1cqw;overflow:hidden}
+#qrov .qr img,#qrov .qr canvas{width:100%!important;height:100%!important}#qrov .qr span{font-size:1.4cqw;color:#666;padding:1cqw}
+#qrov h3{margin:0 0 .6cqw;font-size:2.6cqw;font-weight:900}#qrov p{margin:0 0 1.2cqw;font-size:1.7cqw;font-weight:700;line-height:1.4}#qrov .bigbtn{background:#141824;color:#fff}
+.inv{display:none}html.touch .inv{display:inline-block}
+
 /* ===== CỜ VUA ===== */
 #vsetup{background:linear-gradient(160deg,#1c1a30,#09080f);color:#fff}
 #vsetup .rows{right:24cqw}#vsetup .qrbox{top:9cqw}
@@ -421,7 +428,7 @@ html.touch #chess .ctop .chip{font-size:1.4cqw;padding:.4cqw 1.2cqw}
    <div class="row"><label id="ct1l">Đội của máy</label><div class="opt" data-ct="1"></div></div>
   </div>
   <div class="qrbox"><div class="qr" id="qr2"><span>Đang tạo mã…</span></div><div id="qr2t">Quét bằng điện thoại để cầm bàn cờ nhỏ</div></div>
-  <div class="stfoot"><button class="bigbtn ghost fo" id="csback">◀ Sảnh</button><button class="bigbtn fo" id="csgo">Vào ván ▶</button></div>
+  <div class="stfoot"><button class="bigbtn ghost fo" id="csback">◀ Sảnh</button><button class="bigbtn ghost fo inv">📱 Mời điện thoại 2</button><button class="bigbtn fo" id="csgo">Vào ván ▶</button></div>
  </div>
  <!-- CỜ CARO: BÀN CỜ -->
  <div class="scr off" id="caro">
@@ -446,7 +453,7 @@ html.touch #chess .ctop .chip{font-size:1.4cqw;padding:.4cqw 1.2cqw}
    <div class="row"><label id="vt1l">Đội của máy</label><div class="opt" data-vt="1"></div></div>
   </div>
   <div class="qrbox"><div class="qr" id="qr3"><span>Đang tạo mã…</span></div><div>Quét bằng điện thoại để cầm bàn cờ nhỏ</div></div>
-  <div class="stfoot"><button class="bigbtn ghost fo" id="vsback">◀ Sảnh</button><button class="bigbtn fo" id="vsgo">Vào ván ▶</button></div>
+  <div class="stfoot"><button class="bigbtn ghost fo" id="vsback">◀ Sảnh</button><button class="bigbtn ghost fo inv">📱 Mời điện thoại 2</button><button class="bigbtn fo" id="vsgo">Vào ván ▶</button></div>
  </div>
  <!-- CỜ VUA: BÀN CỜ -->
  <div class="scr off" id="chess">
@@ -458,6 +465,7 @@ html.touch #chess .ctop .chip{font-size:1.4cqw;padding:.4cqw 1.2cqw}
   <div id="vkl"></div>
   <div id="vres"><h2 id="vrt"></h2><p id="vrs"></p><div class="rbtns"><button class="bigbtn fo" id="vagain">Ván mới ▶</button><button class="bigbtn ghost fo" id="vteam">Đổi đội</button><button class="bigbtn ghost fo" id="vhub">Về sảnh</button></div></div>
  </div>
+ <div id="qrov"><div class="box"><h3>Mời điện thoại thứ 2</h3><div class="qr" id="qr4"></div><p id="qr4t"></p><button class="bigbtn fo" id="qr4x">Xong</button></div></div>
  <!-- KẾT QUẢ -->
  <div class="scr off" id="result"><div class="rbox"><img id="rimg" alt=""><div><h2 id="rtitle"></h2><table id="rtab"></table><div class="rbtns"><button class="bigbtn fo" id="ragain">Đấu lại</button><button class="bigbtn ghost fo" id="rchar">Đổi nhân vật</button><button class="bigbtn ghost fo" id="rhub">Về sảnh</button></div></div></div></div>
  <div class="toast" id="toast"></div>
@@ -1354,7 +1362,7 @@ function startNet(){if(CTRL)return;loadMqtt(has=>{if(!has){netMsg('Không tải 
   ()=>netMsg('Chưa kết nối được máy chủ tay cầm. Tải lại trang để thử lại.'))})}
 function slotOf(cid){return conns.findIndex(c=>c&&c.cid==cid)}
 function onCtrl(d){if(!d||!d.cid)return;let s=slotOf(d.cid);
- if(d.t=='hello'){if(s<0){s=!conns[0]&&['hub','setup','csetup','vsetup'].includes(G.screen)?0:!conns[1]?1:!conns[0]?0:-1;if(s<0){pub(d.cid,{t:'full'});return}
+ if(d.t=='hello'){if(s<0){s=!TOUCH&&!conns[0]&&['hub','setup','csetup','vsetup'].includes(G.screen)?0:!conns[1]?1:!conns[0]?0:-1;if(s<0){pub(d.cid,{t:'full'});return}
    conns[s]={cid:d.cid,last:Date.now()};S('ding');toast(`Người chơi ${s+1} đã vào!`)}else conns[s].last=Date.now();
   pub(d.cid,{t:'you',p:s});badges();sync();return}
  if(s<0)return;conns[s].last=Date.now();if(d.t=='in')input(s,String(d.a))}
@@ -1390,12 +1398,12 @@ function controller(){document.body.innerHTML='';const st=document.createElement
  .msg{font-size:24px;font-weight:900;text-align:center;line-height:1.3;padding:0 10px}
  .cw{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
  .ci{font-weight:900;font-size:17px;text-align:center;min-height:22px}
- .cg{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(94vw,calc(100dvh - 200px));aspect-ratio:1;background:#8a6a3c;border:4px solid #c99a52;border-radius:10px;gap:1px;padding:1px}
+ .cg{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(94vw,calc(100dvh - 150px));aspect-ratio:1;background:#8a6a3c;border:4px solid #c99a52;border-radius:10px;gap:1px;padding:1px}
  .cg b{background:#f1dfb6 center/86% no-repeat;border-radius:1px;touch-action:manipulation}
  .cg b.l{box-shadow:inset 0 0 0 2px #ff3b3b}.cg b.w{background-color:#ffd35a}.cg b.s{background-color:#cfe3ff;box-shadow:inset 0 0 0 3px #2f8cff}
  .cg:not(.my){filter:saturate(.7) brightness(.85)}
  .cb{display:flex;gap:10px}.cb .big{padding:12px 22px;font-size:17px}
- .vg{display:grid;grid-template-columns:repeat(8,1fr);width:min(94vw,calc(100dvh - 210px));aspect-ratio:1;border:4px solid #c99a52;border-radius:8px}
+ .vg{display:grid;grid-template-columns:repeat(8,1fr);width:min(94vw,calc(100dvh - 150px));aspect-ratio:1;border:4px solid #c99a52;border-radius:8px}
  .vg b{position:relative;display:block;touch-action:manipulation}.vg b.l{background:#f0dcb4}.vg b.d{background:#b5844f}
  .vg b.lm{box-shadow:inset 0 0 0 200px #ffe04a55}.vg b.ck{background:radial-gradient(circle,#ff2d2d,#ff2d2d00 75%)}
  .vg b.sel{box-shadow:inset 0 0 0 3px #2fd36a,inset 0 0 0 200px #4dff8855}
@@ -1473,7 +1481,7 @@ function cStart(fresh){cAbort++;clearTimeout(CG.bt);const[n,L]=CSIZE[CG.age];CG.
  if(G.screen!='caro')show('caro');cUI();sync();if(cBotTurn())CG.bt=setTimeout(cBot,900)}
 const cHumanTurn=()=>!(CG.mode=='bot'&&CG.turn==1);
 const cBotTurn=()=>CG.mode=='bot'&&CG.turn==1&&!CG.over;
-function cCan(p){if(CG.over||CG.busy||!cHumanTurn())return false;if(p<0)return true;return p==CG.turn||!conns[CG.turn]||(CG.mode=='bot'&&p==0)}
+function cCan(p){if(CG.over||CG.busy||!cHumanTurn())return false;if(p<0)return !conns[CG.turn];return p==CG.turn||(CG.mode=='bot'&&p==0)}
 function cUI(){[0,1].forEach(s=>{const el=$('cs'+s),on=!CG.over&&CG.turn==s;el.classList.toggle('on',on);
   el.querySelector('.cturn').textContent=CG.over?'':on?(s==1&&CG.mode=='bot'?'Máy đang nghĩ…':'Đến lượt!'):''});
  const bd=$('cboard'),k=CG.team[CG.turn];bd.classList.toggle('my',cCan(-1));bd.classList.toggle('kb',CG.kb&&cCan(-1));bd.style.setProperty('--tok',`url(${asrc(k,'tok')})`);bd.style.setProperty('--tc',C[k].c);
@@ -1565,10 +1573,10 @@ function cIn(p,a){a=String(a);
  if(/^c\d+$/.test(a)){cHuman(+a.slice(1),p);return}
  if(a=='cnew'){if(CG.over&&!CG.busy){S('hit2');cStart(false)}return}
  if(p!==0)return;
- if(CG.over||!cCan(0)){if(a=='back'){if(!CG.busy)back()}else if(['up','down','left','right'].includes(a))nav(a);else if(a=='ok'&&!CG.busy)okPress();return}
+ if(CG.over||!cCan(-1)){if(a=='back'){if(!CG.busy)back()}else if(['up','down','left','right'].includes(a))nav(a);else if(a=='ok'&&!CG.busy)okPress();return}
  const n=CG.n;let x=CG.cur%n,y=CG.cur/n|0;
  if(a=='back'){back();return}
- if(a=='ok'){if(!CG.kb){CG.kb=true;cUI();return}cHuman(CG.cur,0);return}
+ if(a=='ok'){if(!CG.kb){CG.kb=true;cUI();return}cHuman(CG.cur,-1);return}
  if(['up','down','left','right'].includes(a)){if(CG.kb){if(a=='up')y=Math.max(0,y-1);if(a=='down')y=Math.min(n-1,y+1);if(a=='left')x=Math.max(0,x-1);if(a=='right')x=Math.min(n-1,x+1)}CG.kb=true;CG.cur=y*n+x;S('nav');cUI()}}
 function cSync(p){const my=cCan(p)&&!CG.over;let txt;
  if(CG.over)txt=CG.busy?'Xem chiêu kết liễu!':CG.wl.length?`Đội ${C[CG.team[CG.b[CG.wl[0]]-1]].n} thắng!`:'Hòa!';
@@ -1668,7 +1676,7 @@ vRows();
 /* --- ván mới --- */
 const vLvOf=s=>VLV[VG.mode=='bot'?VG.lv[0]:VG.lv[s]];
 const vBotTurn=()=>VG.mode=='bot'&&VG.S&&VG.S.turn==1&&!VG.over;
-function vCan(p){if(VG.over||VG.busy||vBotTurn())return false;if(p<0)return true;return p==VG.S.turn||!conns[VG.S.turn]||(VG.mode=='bot'&&p==0)}
+function vCan(p){if(VG.over||VG.busy||vBotTurn())return false;if(p<0)return !conns[VG.S.turn];return p==VG.S.turn||(VG.mode=='bot'&&p==0)}
 function vStart(fresh){vAbort++;if(fresh)VG.score=[0,0];VG.S=vNew();VG.legal=vLegal(VG.S);VG.sel=-1;VG.cur=52;VG.over=false;VG.busy=false;VG.last=null;VG.caps=[[],[]];VG.kb=false;VG.hist=[];VG.rep={};VG.undo=[0,0];VG.res='';
  VG.rep[vKey(VG.S)]=1;
  const cv=$('chess');cv.style.setProperty('--g0',C[VG.team[0]].c+'40');cv.style.setProperty('--g1',C[VG.team[1]].c+'40');
@@ -1774,9 +1782,9 @@ function vIn(p,a){a=String(a);let mm;
  if(a=='cnew'){if(VG.over&&!VG.busy){S('hit2');vStart(false)}return}
  if(a=='undo'){vUndo();return}
  if(p!==0)return;
- if(VG.over||!vCan(0)){if(a=='back'){if(!VG.busy)back()}else if(['up','down','left','right'].includes(a))nav(a);else if(a=='ok'&&!VG.busy)okPress();return}
+ if(VG.over||!vCan(-1)){if(a=='back'){if(!VG.busy)back()}else if(['up','down','left','right'].includes(a))nav(a);else if(a=='ok'&&!VG.busy)okPress();return}
  if(a=='back'){if(VG.sel>=0){VG.sel=-1;vDraw()}else back();return}
- if(a=='ok'){if(!VG.kb){VG.kb=true;vDraw();return}vTap(VG.cur,0);return}
+ if(a=='ok'){if(!VG.kb){VG.kb=true;vDraw();return}vTap(VG.cur,-1);return}
  if(['up','down','left','right'].includes(a)){let r=VG.cur>>3,c=VG.cur&7;if(VG.kb){if(a=='up')r=Math.max(0,r-1);if(a=='down')r=Math.min(7,r+1);if(a=='left')c=Math.max(0,c-1);if(a=='right')c=Math.min(7,c+1)}VG.kb=true;VG.cur=r*8+c;S('nav');vDraw()}}
 function vSync(p){const Z=VG.S,my=vCan(p)&&!VG.over,lv=vLvOf(Z.turn);let txt;
  if(VG.over)txt=VG.busy?'Xem chiêu kết liễu!':VG.res=='mate'?`Đội ${C[VG.team[1-Z.turn]].n} chiếu hết!`:'Hòa!';
@@ -1786,6 +1794,11 @@ function vSync(p){const Z=VG.S,my=vCan(p)&&!VG.over,lv=vLvOf(Z.turn);let txt;
  return{m:'chess',b,tk:VG.team,flip:p==1?1:0,mv:my?VG.legal.map(m=>m.f*64+m.t):[],hint:lv.hint,last:VG.last||[],chk:!VG.over&&vInCheck(Z)?Z.kings[Z.turn]:-1,txt,over:VG.over&&!VG.busy?1:0,host:p==0?1:0,undo:!VG.over&&!VG.busy&&VG.hist.length&&ul.undo>VG.undo[uw]&&(VG.mode=='bot'?p==0:p==uw)?1:0}}
 window.__V={VG,start:()=>vStart(true),tap:i=>vTap(i,-1),best:l=>vBest(VG.S,l,VG.legal),play:(f,t)=>{const m=VG.legal.find(x=>x.f==f&&x.t==t);if(m)vPlay(m);return!!m},undo:()=>vUndo()};
 
+/* --- mời điện thoại thứ 2 (khi máy này là màn hình chính) --- */
+function invite(){const o=$('qrov');o.classList.add('on');if(room&&netOK){qr($('qr4'),joinURL());}else{$('qr4').innerHTML='<span>Chưa kết nối được máy chủ tay cầm. Kiểm tra mạng rồi tải lại trang.</span>'}invTxt();setTimeout(()=>setFoc($('qr4x')),30)}
+function invTxt(){$('qr4t').textContent=conns[1]?'Điện thoại thứ 2 đã vào! Bấm Xong để chơi.':`Điện thoại thứ 2 mở Camera, quét mã này rồi mở link${room?' · Mã phòng '+room:''}. Máy này là Người chơi 1, cứ chạm thẳng lên bàn cờ.`}
+document.querySelectorAll('.inv').forEach(b=>b.onclick=()=>{S('nav');invite()});$('qr4x').onclick=()=>{$('qrov').classList.remove('on');setFoc(null)};
+setInterval(()=>{const o=$('qrov');if(o&&o.classList.contains('on'))invTxt()},1000);
 window.__T={K,setup(a,b){pick[0]=a;pick[1]=b;if(G.screen!='arena'){show('arena');setStage(stage)}reset();G.state='idle'},atk:(i,k)=>attack(i,k),hp(i,v){P[i].hp=v;hud()},
  st:()=>({tw:tweens.length,hk:hooks.length,pt:parts.length,gh:ghosts.length,busy,over,P:P.map(F=>({x:+F.x.toFixed(3),y:+F.y.toFixed(3),rot:+F.rot.toFixed(2),a:+F.alpha.toFixed(2),hp:F.hp,piv:F.piv,front:F.front}))}),
  mesh(){return P.map(F=>{const io=IM[F.k];if(!io)return null;const h=FH(),w=h*io.w/io.h,pts=meshPts(F,h,w);let bad=0,mx=0;for(const p of pts){if(!isFinite(p[0])||!isFinite(p[1]))bad++;mx=Math.max(mx,Math.abs(p[0])/h,Math.abs(p[1])/h)}
