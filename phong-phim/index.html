@@ -2593,7 +2593,7 @@ const dich=()=>phim.chay?Math.max(phim.pos,phim.pos+(hNow()-phim.at)/1000):phim.
 const duoc=()=>laChu||opt.all;
 
 let tb;const bao=(t,ms=3500)=>{$('bao').textContent=t;$('bao').hidden=false;clearTimeout(tb);tb=setTimeout(()=>$('bao').hidden=true,ms)};
-const loi=t=>{$('loi').textContent=t;$('loi').hidden=!t;khoaNut(false)};
+const loi=t=>{if(!vaoRoi)$('bao').hidden=true;$('loi').textContent=t;$('loi').hidden=!t;khoaNut(false)};
 const khoaNut=b=>{for(const i of['mo','vao','molai'])$(i).disabled=b};
 
 /* ---------- kết nối ---------- */
@@ -2667,7 +2667,7 @@ function xuLy(id,m,c){
 function gui(m){ if(laChu)xuLy(toiId,m);else if(hc&&hc.open)try{hc.send(m)}catch{}else bao('Đang nối lại phòng…') }
 
 function vaoLam(code){
-  laChu=false;het=false;ma=code;khoaNut(true);loi('');khoaNut(true);soThu=0;
+  laChu=false;het=false;ma=code;khoaNut(true);loi('');khoaNut(true);soThu=0;bao('Đang vào phòng '+code+'…',60000);
   const p=peer=moPeer();giuSong(p);
   p.on('open',id=>{toiId=id;if(!hc)noiChu()});p.on('call',nhanGoi);
   p.on('error',e=>{
@@ -2761,12 +2761,12 @@ function doiNguon(link,t){
   return null}
 
 const P={ma:'',v:null,y:null,san:false,phatLuc:0,tuaLuc:0,
-  xoa(){this.ma='';this.san=false;this.v=null;try{this.y&&this.y.destroy()}catch{}this.y=null;$('dat').replaceChildren();cham(false)},
+  xoa(){this.hong=false;this.ma='';this.san=false;this.v=null;try{this.y&&this.y.destroy()}catch{}this.y=null;$('dat').replaceChildren();cham(false)},
   nap(f){const k=f.kind+f.ref;if(k===this.ma)return;this.xoa();this.ma=k;
     if(f.kind==='file'){const v=this.v=el('video');v.playsInline=true;v.preload='auto';v.src=f.ref;v.onloadedmetadata=()=>{this.san=true;dong()};v.onerror=()=>{if(this.v===v)bao('Không mở được file này. Link phải là file mp4 hoặc webm mở công khai.',7000)};$('dat').append(v)}
     if(f.kind==='yt'){const o=el('div');$('dat').append(o);ytApi().then(()=>{if(this.ma!==k)return;this.y=new YT.Player(o,{videoId:f.ref,width:'100%',height:'100%',playerVars:{controls:0,playsinline:1,rel:0,disablekb:1,fs:0,origin:location.origin},
       events:{onReady:()=>{if(this.ma!==k)return;this.san=true;dong()},
-      onError:e=>bao([101,150].includes(e.data)?'Chủ video này không cho nhúng ra ngoài YouTube. Chọn video khác nha.':'YouTube không mở được video này (mã '+e.data+').',7000)}})}).catch(()=>bao('Không tải được YouTube. Kiểm tra mạng.',6000))}},
+      onError:e=>{this.hong=true;cham(false);bao([101,150].includes(e.data)?'Chủ video này không cho nhúng ra ngoài YouTube. Chọn video khác nha.':'YouTube không mở được video này (mã '+e.data+').',7000)}}})}).catch(()=>bao('Không tải được YouTube. Kiểm tra mạng.',6000))}},
   gio(){return this.v?this.v.currentTime:this.y?.getCurrentTime?.()||0},
   dai(){return(this.v?this.v.duration:this.y?.getDuration?.())||0},
   dangChay(){return this.v?!this.v.paused&&!this.v.ended:[1,3].includes(this.y?.getPlayerState?.())},
@@ -2780,7 +2780,7 @@ const cham=b=>{$('rap').classList.toggle('cham',b);$('nhac').hidden=!b;if(b)$('n
 /* giữ khớp giây với chủ phòng */
 function dong(ep){
   if(!vaoRoi)return;
-  if(phim.kind==='file'||phim.kind==='yt'){ if(!P.san)return veGio();
+  if(phim.kind==='file'||phim.kind==='yt'){ if(!P.san||P.hong)return veGio();
     if(P.y&&laChu&&phim.ten==='Video YouTube'){const n=str(P.y.getVideoData?.().title,80);if(n&&n!==phim.ten){phim.ten=n;phat()}}
     const t=dich(),d=P.dai(),g=P.gio();
     if(d&&t>=d-.3&&phim.chay){if(laChu)gui({t:'dk',a:'het',pos:d});return veGio()}
@@ -2796,7 +2796,7 @@ function dong(ep){
 setInterval(dong,400);
 
 /* ---------- vẽ ---------- */
-function vaoPhong(){vaoRoi=true;khoaNut(false);loi('');$('sanh').hidden=true;$('phong').hidden=false;try{history.replaceState(null,'',location.pathname+location.search+'#'+ma)}catch{}
+function vaoPhong(){$('bao').hidden=true;vaoRoi=true;khoaNut(false);loi('');$('sanh').hidden=true;$('phong').hidden=false;try{history.replaceState(null,'',location.pathname+location.search+'#'+ma)}catch{}
   $('chat').replaceChildren();chat.forEach(x=>veTin(x,true));veHet();giuDen()}
 async function giuDen(){try{if(vaoRoi&&document.visibilityState==='visible')await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{giuDen();if(document.visibilityState==='visible'&&vaoRoi&&!laChu)ping()});
