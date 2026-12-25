@@ -106,7 +106,10 @@ h1,h2,p{margin:0}
 #rap{grid-area:rap;position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;width:100%}
 #dat,#dat iframe,#dat video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 #bat{position:absolute;inset:0}
-#rap.cham #bat{pointer-events:none}
+#rap.cham #bat,#rap.tudo #bat{pointer-events:none}
+#rap.tudo #cho{pointer-events:none;background:#1a0408d9;color:var(--chu);box-shadow:none}#rap.tudo #cho p{color:var(--chu)}
+#llink{margin-top:8px}#llink.sai{color:#ffb3a6;font-weight:600}
+#cho a.nut{text-decoration:none}.hgn{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 #cho{position:absolute;inset:0;background:var(--man);color:var(--muc);display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:16px;box-shadow:inset 0 0 90px #d8b89a}
 #cho b{font-weight:800;font-size:clamp(20px,3.400vw,40px);line-height:1.1;overflow-wrap:anywhere}
 #cho p{max-width:44ch;font-size:15px;color:#6b3a40}
@@ -225,17 +228,19 @@ dialog hr{border:0;border-top:1px solid var(--vien);margin:20px 0 4px}
 #lk{font-size:15px;overflow-wrap:anywhere;user-select:all}
 #bao{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--man);color:var(--muc);font-weight:600;font-size:15px;border-radius:12px;padding:10px 16px;z-index:9;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
 </style>
-<dialog id="dphim"><h2>Chọn phim cho phòng</h2>
+<dialog id="dphim"><h2>Chiếu phim trong phòng</h2>
   <div id="kho"></div>
-  <label for="link">Link YouTube hoặc link file video</label>
-  <input class="o" id="link" inputmode="url" placeholder="https://…">
-  <p id="llink" role="alert" hidden></p>
-  <button class="nut chinh" id="blink">Chiếu trong phòng</button>
+  <form id="flink" autocomplete="off">
+  <label for="link">Dán link phim</label>
+  <input class="o" id="link" inputmode="url" placeholder="https://…" enterkeyhint="go">
+  <p id="llink" role="status">YouTube, TikTok, Vimeo, Facebook, Google Drive, Dailymotion, hoặc link file video.</p>
+  <button class="nut chinh" id="blink">Chiếu luôn</button></form>
   <hr>
-  <label for="trieng">Phim mở trên app khác</label>
+  <form id="frieng" autocomplete="off">
+  <label for="trieng">Phim không có link</label>
   <input class="o" id="trieng" maxlength="80" placeholder="Tên phim">
   <p style="margin-top:8px">Mỗi người mở phim trên TV hoặc máy của mình. Phòng đếm ngược để cùng bấm play.</p>
-  <button class="nut phu" id="brieng">Dùng đếm ngược</button>
+  <button class="nut phu" id="brieng">Dùng đếm ngược</button></form>
   <button class="nut" data-dong>Đóng</button>
 </dialog>
 <dialog id="dmoi"><h2>Mời vào phòng <span id="mma"></span></h2><div id="qr"></div><p id="lk"></p>
@@ -2656,11 +2661,11 @@ function xuLy(id,m,c){
   if(m.t==='noi'){p.noi=!!m.on&&p.mic;return phat()}
   if(m.t==='san'){p.san=!!m.on;return phat()}
   if(m.t==='dk'){ if(!(p.chu||opt.all))return;
-    if(m.a==='nap'){const s=doiNguon(m.link,m.ten);if(!s)return;phim={...s,chay:false,pos:0,at:0};for(const x of ds)x.san=false;heThong(p.ten+' chọn '+(phim.ten||'phim mới'))}
+    if(m.a==='nap'){const s=doiNguon(m.link,m.ten);if(!s||s.loi)return;const{thu,noi:n0,...s1}=s;phim={...s1,chay:false,pos:0,at:0,tu:tuDk(s.kind)?now():0};for(const x of ds)x.san=false;heThong(p.ten+' chọn '+(phim.ten||'phim mới'))}
     else if(phim.kind==='none')return;
-    else if(m.a==='play'){if(!phim.chay){phim.at=now()+(phim.kind==='rieng'?DEM*1000:400);phim.chay=true}}
-    else if(m.a==='pause'){const t=dich();if(phim.chay){phim.pos=t;phim.chay=false;if(phim.kind==='rieng')heThong(p.ten+' dừng ở '+fmt(t))}}
-    else if(m.a==='tua'){phim.pos=num(m.pos);phim.at=now()+(phim.kind==='rieng'?0:300);if(phim.kind==='rieng')heThong(p.ten+' chỉnh mốc tới '+fmt(phim.pos))}
+    else if(m.a==='play'){if(!phim.chay){phim.at=now()+(dem(phim.kind)?DEM*1000:400);phim.chay=true;phim.tu=0}}
+    else if(m.a==='pause'){const t=dich();if(phim.chay){phim.pos=t;phim.chay=false;if(dem(phim.kind))heThong(p.ten+' dừng ở '+fmt(t))}}
+    else if(m.a==='tua'){phim.pos=num(m.pos);phim.at=now()+(dem(phim.kind)?0:300);if(dem(phim.kind))heThong(p.ten+' chỉnh mốc tới '+fmt(phim.pos))}
     else if(m.a==='het'){phim.pos=num(m.pos);phim.chay=false}
     phat()}
 }
@@ -2749,39 +2754,76 @@ nm.addEventListener('click',async e=>{if(e.detail===0){if(mic.bat)datMic(false);
 function veMic(){nm.setAttribute('aria-pressed',mic.bat);nm.setAttribute('aria-label',mic.bat?'Mic đang mở':'Mic đang tắt');nm.querySelector('use').setAttribute('href',mic.bat?'#mic':'#micx')}
 
 /* ---------- nguồn phim ---------- */
+const APP={'netflix.com':'Netflix','fptplay.vn':'FPT Play','vieon.vn':'VieON','galaxyplay.vn':'Galaxy Play','disneyplus.com':'Disney+','primevideo.com':'Prime Video','tv.apple.com':'Apple TV','hbomax.com':'HBO Max','max.com':'Max','tv360.vn':'TV360','mytv.com.vn':'MyTV','iq.com':'iQIYI','wetv.vip':'WeTV','viki.com':'Viki','kplus.vn':'K+'};
+const TU=['yt','file','vimeo','tiktok'];               // phòng tự phát, dừng, tua được
+const tuDk=k=>TU.includes(k), dem=k=>k==='rieng'||k==='nhung';
+const duoi=(h,d)=>h===d||h.endsWith('.'+d);
+const layUrl=x=>{x=str(x,2000);const m=x.match(/https?:\/\/\S+/i);x=m?m[0]:/^[\w-]+(\.[\w-]+)+\/\S*$/.test(x)?'https://'+x:'';try{return new URL(x)}catch{return null}};
+const tenFile=u=>{let n='';try{n=decodeURIComponent(u.pathname.split('/').pop())}catch{}return str(n.replace(/\.\w+$/,'').replace(/[-_]+/g,' '),80)||'Video của phòng'};
+const appCua=u=>{try{const x=new URL(u);if(x.protocol!=='https:')return'';for(const d in APP)if(duoi(x.hostname,d))return APP[d]}catch{}return''};
+/* trả về nguồn phim, hoặc {loi:'...'}; thu:true = chưa chắc là video, phải thử */
 function doiNguon(link,t){
-  t=str(t,80);link=str(link,1000);if(!link)return t?{kind:'rieng',ref:'',ten:t}:null;
-  let u;try{u=new URL(link)}catch{return null}
-  const h=u.hostname.replace(/^(www|m|music)\./,'');let id='';
-  if(h==='youtu.be')id=u.pathname.slice(1);
-  else if(h==='youtube.com'||h==='youtube-nocookie.com')id=u.searchParams.get('v')||(u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)/)||[])[1]||'';
-  if(/^(youtu\.be|youtube(-nocookie)?\.com)$/.test(h))return /^[\w-]{11}$/.test(id)?{kind:'yt',ref:id,ten:t||'Video YouTube'}:null;
+  t=str(t,80);if(!str(link,2000))return t?{kind:'rieng',ref:'',ten:t}:null;
+  const u=layUrl(link);if(!u)return{loi:'Chưa thấy link trong ô này. Link phải bắt đầu bằng https://'};
+  const h=u.hostname.replace(/^(www|m|music)\./,''),p=u.pathname,q=u.searchParams;let m;
+  if(h==='youtu.be'||duoi(h,'youtube.com')||duoi(h,'youtube-nocookie.com')){
+    const id=h==='youtu.be'?p.slice(1,12):q.get('v')||(p.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})/)||[])[1]||'';
+    return/^[\w-]{11}$/.test(id)?{kind:'yt',ref:id,ten:t||'Video YouTube',noi:'YouTube'}:{loi:'Đây là trang YouTube, chưa phải một video. Mở video rồi chép link của nó nha.'}}
+  if(duoi(h,'vimeo.com')){m=p.match(/(\d{6,})(?:\/([0-9a-f]{6,}))?/);return m?{kind:'vimeo',ref:m[1]+(m[2]||q.get('h')?':'+(m[2]||q.get('h')):''),ten:t||'Video Vimeo',noi:'Vimeo'}:{loi:'Đây chưa phải link một video Vimeo.'}}
+  if(duoi(h,'tiktok.com')){m=p.match(/\/(?:video|v|player\/v1|embed\/v2)\/(\d{15,})/);return m?{kind:'tiktok',ref:m[1],ten:t||'Video TikTok',noi:'TikTok'}:{loi:'Link TikTok rút gọn chưa đọc được. Mở link đó bằng trình duyệt, rồi chép lại link dài có chữ /video/ nha.'}}
+  if(duoi(h,'drive.google.com')||h==='docs.google.com'){m=p.match(/\/d\/([\w-]{20,})/);const id=m?m[1]:q.get('id')||'';if(/\/folders\//.test(p))return{loi:'Đây là thư mục Drive. Mở thư mục, chọn đúng video rồi chép link của video đó.'};return/^[\w-]{20,}$/.test(id)?{kind:'nhung',ref:'drive:'+id,ten:t||'Video Google Drive',noi:'Google Drive'}:{loi:'Đây chưa phải link một video trên Drive.'}}
+  if(duoi(h,'facebook.com')||h==='fb.watch')return p.length>1?{kind:'nhung',ref:'fb:'+u.href,ten:t||'Video Facebook',noi:'Facebook'}:{loi:'Đây chưa phải link một video Facebook.'};
+  if(h==='dai.ly'||duoi(h,'dailymotion.com')){m=p.match(h==='dai.ly'?/^\/(\w+)/:/\/video\/(\w+)/);return m?{kind:'nhung',ref:'dm:'+m[1],ten:t||'Video Dailymotion',noi:'Dailymotion'}:{loi:'Đây chưa phải link một video Dailymotion.'}}
+  const a=appCua(u.href);if(a)return{kind:'rieng',ref:'',mo:u.href,ten:t||'Phim trên '+a,noi:a};
+  if(duoi(h,'dropbox.com')){u.searchParams.delete('dl');u.searchParams.set('raw','1')}
   const noibo=/^(localhost|127\.0\.0\.1)$/.test(u.hostname);
-  if((u.protocol==='https:'||noibo)&&/\.(mp4|m4v|webm|mov|ogv)$/i.test(u.pathname))return{kind:'file',ref:u.href,ten:t||decodeURIComponent(u.pathname.split('/').pop()).replace(/\.\w+$/,'').replace(/[-_]+/g,' ')};
-  return null}
+  if(u.protocol!=='https:'&&!noibo)return{loi:'Link này là http, trình duyệt không cho phát. Cần link https.'};
+  return{kind:'file',ref:u.href,ten:t||tenFile(u),noi:'file video',thu:!/\.(mp4|m4v|webm|mov|ogv|m3u8)$/i.test(p)}}
+const moTa=s=>!s?'':s.loi||(s.thu?'Link lạ, phòng sẽ thử xem có phát được không.':tuDk(s.kind)?'Nhận ra '+s.noi+'. Phòng tự chiếu và giữ mọi người khớp giây.':s.kind==='nhung'?'Nhận ra '+s.noi+'. Trang này không cho phòng tự bấm play, nên phòng sẽ đếm ngược để cùng bấm.':'Nhận ra '+s.noi+'. Mỗi người mở bằng tài khoản của mình, phòng đếm ngược để cùng bấm.');
+const thuVideo=u=>new Promise(r=>{const v=el('video');v.preload='metadata';v.muted=true;const x=b=>{clearTimeout(h);v.onloadedmetadata=v.onerror=null;v.removeAttribute('src');v.load();r(b)},h=setTimeout(()=>x(false),9000);v.onloadedmetadata=()=>x(true);v.onerror=()=>x(false);v.src=u});
+const lop=u=>new Promise((r,j)=>{const s=el('script');s.src=u;s.onload=r;s.onerror=()=>{s.remove();j()};document.head.append(s)});
 
-const P={ma:'',v:null,y:null,san:false,phatLuc:0,tuaLuc:0,
-  xoa(){this.hong=false;this.ma='';this.san=false;this.v=null;try{this.y&&this.y.destroy()}catch{}this.y=null;$('dat').replaceChildren();cham(false)},
-  nap(f){const k=f.kind+f.ref;if(k===this.ma)return;this.xoa();this.ma=k;
-    if(f.kind==='file'){const v=this.v=el('video');v.playsInline=true;v.preload='auto';v.src=f.ref;v.onloadedmetadata=()=>{this.san=true;dong()};v.onerror=()=>{if(this.v===v)bao('Không mở được file này. Link phải là file mp4 hoặc webm mở công khai.',7000)};$('dat').append(v)}
+const P={ma:'',v:null,y:null,k:null,san:false,phatLuc:0,tuaLuc:0,
+  xoa(){this.hong=false;this.ma='';this.san=false;if(this.hls){this.hls.destroy();this.hls=null}if(this.v){this.v.onerror=null;this.v.removeAttribute('src');this.v.load()}this.v=null;try{this.y&&this.y.destroy()}catch{}this.y=null;try{this.k&&this.k.huy()}catch{}this.k=null;$('dat').replaceChildren();cham(false)},
+  nap(f){const k=f.kind+f.ref;if(k===this.ma)return;this.xoa();this.ma=k;const ref=String(f.ref),con=()=>this.ma===k,san=()=>{if(con()){this.san=true;dong()}},hu=t=>{if(con()){this.hong=true;cham(false);bao(t,7000)}};
+    if(f.kind==='nhung'){const[nha,...z]=ref.split(':'),id=z.join(':');let src='';
+      if(nha==='drive'&&/^[\w-]{20,}$/.test(id))src='https://drive.google.com/file/d/'+id+'/preview';
+      if(nha==='dm'&&/^\w+$/.test(id))src='https://geo.dailymotion.com/player.html?video='+id;
+      if(nha==='fb'&&/^https:\/\/([\w-]+\.)*(facebook\.com|fb\.watch)\//.test(id))src='https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(id);
+      if(src)$('dat').append(khung(src));return}
+    if(f.kind==='vimeo'&&/^\d+(:[0-9a-f]+)?$/.test(ref)){const o=el('div');o.style.cssText='position:absolute;inset:0';$('dat').append(o);(window.Vimeo?Promise.resolve():lop('https://player.vimeo.com/api/player.js')).then(()=>{if(!con())return;
+      const[id,h]=ref.split(':'),y=new Vimeo.Player(o,{url:'https://vimeo.com/'+id+(h?'/'+h:''),controls:false,playsinline:true,title:false,byline:false});const c=dongHo();
+      this.k={...c,play:()=>y.play().catch(e=>{if(e.name==='NotAllowedError')cham(true)}),pause:()=>y.pause().catch(()=>{}),tua:t=>{c.dat(t);y.setCurrentTime(t).catch(()=>{})},tieng:n=>{if(c.am!==n){c.am=n;y.setVolume(n/100).catch(()=>{})}},huy:()=>y.destroy()};
+      y.on('timeupdate',e=>{c.dat(e.seconds);c.d=e.duration});y.on('playing',()=>c.chay(true));y.on('pause',()=>c.chay(false));y.on('ended',()=>c.chay(false));y.on('bufferstart',()=>c.dem());
+      y.ready().then(async()=>{c.d=await y.getDuration();ten1(k,await y.getVideoTitle().catch(()=>''));san()}).catch(e=>hu(e.name==='PrivacyError'?'Chủ video Vimeo này không cho phát ở trang khác.':'Không mở được video Vimeo này.'))}).catch(()=>hu('Không tải được Vimeo. Kiểm tra mạng.'));return}
+    if(f.kind==='tiktok'&&/^\d+$/.test(ref)){const g=khung('https://www.tiktok.com/player/v1/'+ref+'?controls=0&description=0&music_info=0&rel=0&loop=0'),c=dongHo(),ra=(type,value)=>g.contentWindow&&g.contentWindow.postMessage({type,value,'x-tiktok-player':true},'https://www.tiktok.com');
+      const nh=e=>{if(e.source!==g.contentWindow||e.origin!=='https://www.tiktok.com')return;let m=e.data;if(typeof m==='string')try{m=JSON.parse(m)}catch{return}if(!m||!m['x-tiktok-player'])return;
+        if(m.type==='onPlayerReady')san();if(m.type==='onCurrentTime'&&m.value){c.dat(+m.value.currentTime||0);c.d=+m.value.duration||c.d}if(m.type==='onStateChange')m.value===3?c.dem():c.chay(m.value===1);if(m.type==='onPlayerError'||m.type==='onError')hu('TikTok không mở được video này. Có thể chủ video đã khóa.')};
+      addEventListener('message',nh);this.k={...c,play:()=>ra('play'),pause:()=>ra('pause'),tua:t=>{c.dat(t);ra('seekTo',t)},tieng:n=>{const b=n>0;if(c.am!==b){c.am=b;ra(b?'unMute':'mute')}},huy:()=>removeEventListener('message',nh)};$('dat').append(g);return}
+    if(f.kind==='file'&&/^https?:\/\//.test(ref)){const v=this.v=el('video');v.playsInline=true;v.preload='auto';if(/\.m3u8($|\?)/i.test(ref)&&!v.canPlayType('application/vnd.apple.mpegurl'))(window.Hls?Promise.resolve():lop('https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js')).then(()=>{if(!con())return;const x=this.hls=new Hls();x.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)hu('Không phát được luồng video này.')});x.loadSource(ref);x.attachMedia(v)}).catch(()=>hu('Không tải được bộ phát. Kiểm tra mạng.'));else v.src=ref;v.onloadedmetadata=()=>{this.san=true;dong()};v.onerror=()=>{if(this.v===v)bao('Không mở được file này. Link phải là file video mở công khai.',7000)};$('dat').append(v)}
     if(f.kind==='yt'){const o=el('div');$('dat').append(o);ytApi().then(()=>{if(this.ma!==k)return;this.y=new YT.Player(o,{videoId:f.ref,width:'100%',height:'100%',playerVars:{controls:0,playsinline:1,rel:0,disablekb:1,fs:0,origin:location.origin},
       events:{onReady:()=>{if(this.ma!==k)return;this.san=true;dong()},
       onError:e=>{this.hong=true;cham(false);bao([101,150].includes(e.data)?'Chủ video này không cho nhúng ra ngoài YouTube. Chọn video khác nha.':'YouTube không mở được video này (mã '+e.data+').',7000)}}})}).catch(()=>bao('Không tải được YouTube. Kiểm tra mạng.',6000))}},
-  gio(){return this.v?this.v.currentTime:this.y?.getCurrentTime?.()||0},
-  dai(){return(this.v?this.v.duration:this.y?.getDuration?.())||0},
-  dangChay(){return this.v?!this.v.paused&&!this.v.ended:[1,3].includes(this.y?.getPlayerState?.())},
-  play(){if(this.v)this.v.play().catch(e=>{if(e.name==='NotAllowedError')cham(true)});else this.y.playVideo()},
-  pause(){this.v?this.v.pause():this.y.pauseVideo()},
-  tua(t){this.tuaLuc=now();this.v?this.v.currentTime=t:this.y.seekTo(t,true)},
-  tieng(n){if(this.v)this.v.volume=n/100;else this.y?.setVolume?.(n)}};
+  gio(){return this.k?this.k.gio():this.v?this.v.currentTime:this.y?.getCurrentTime?.()||0},
+  dai(){return(this.k?this.k.dai():this.v?this.v.duration:this.y?.getDuration?.())||0},
+  dangChay(){return this.k?this.k.dangChay():this.v?!this.v.paused&&!this.v.ended:[1,3].includes(this.y?.getPlayerState?.())},
+  play(){if(this.k)this.k.play();else if(this.v)this.v.play().catch(e=>{if(e.name==='NotAllowedError')cham(true)});else this.y.playVideo()},
+  pause(){this.k?this.k.pause():this.v?this.v.pause():this.y.pauseVideo()},
+  tua(t){this.tuaLuc=now();this.k?this.k.tua(t):this.v?this.v.currentTime=t:this.y.seekTo(t,true)},
+  tieng(n){if(this.k)this.k.tieng(n);else if(this.v)this.v.volume=n/100;else this.y?.setVolume?.(n)}};
+const khung=src=>{const g=el('iframe');g.src=src;g.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';g.referrerPolicy='strict-origin-when-cross-origin';g.title='Video';return g};
+/* đồng hồ chung cho trình phát chỉ báo giờ theo nhịp (Vimeo, TikTok) */
+function dongHo(){let t=0,l=now(),ch=false;const c={d:0,am:null,dat(x){t=x;l=now()},chay(b){t=c.gio();l=now();ch=b},dem(){},gio:()=>ch?t+(now()-l)/1000:t,dai:()=>c.d,dangChay:()=>ch};c.dai=()=>c.d;return c}
+const ten1=(k,t)=>{t=str(t,80);if(laChu&&t&&phim.kind+phim.ref===k&&/^Video (Vimeo|YouTube)$/.test(phim.ten)){phim.ten=t;phat()}};
 let yp;const ytApi=()=>yp||(yp=new Promise((r,j)=>{if(window.YT?.Player)return r();window.onYouTubeIframeAPIReady=r;const s=el('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{yp=null;j()};document.head.append(s)}));
 const cham=b=>{$('rap').classList.toggle('cham',b);$('nhac').hidden=!b;if(b)$('nhac').textContent='Chạm vào màn hình để phát'};
 
 /* giữ khớp giây với chủ phòng */
 function dong(ep){
   if(!vaoRoi)return;
-  if(phim.kind==='file'||phim.kind==='yt'){ if(!P.san||P.hong)return veGio();
+  if(tuDk(phim.kind)){ if(!P.san||P.hong)return veGio();
     if(P.y&&laChu&&phim.ten==='Video YouTube'){const n=str(P.y.getVideoData?.().title,80);if(n&&n!==phim.ten){phim.ten=n;phat()}}
+    if(laChu&&phim.tu&&!phim.chay){phim.tu=0;return gui({t:'dk',a:'play'})}   // vừa dán link xong thì chiếu luôn
     const t=dich(),d=P.dai(),g=P.gio();
     if(d&&t>=d-.3&&phim.chay){if(laChu)gui({t:'dk',a:'het',pos:d});return veGio()}
     if(phim.chay&&hNow()>=phim.at-50){
@@ -2800,7 +2842,7 @@ function vaoPhong(){$('bao').hidden=true;vaoRoi=true;khoaNut(false);loi('');$('s
   $('chat').replaceChildren();chat.forEach(x=>veTin(x,true));veHet();giuDen()}
 async function giuDen(){try{if(vaoRoi&&document.visibilityState==='visible')await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{giuDen();if(document.visibilityState==='visible'&&vaoRoi&&!laChu)ping()});
-function veHet(){P[phim.kind==='yt'||phim.kind==='file'?'nap':'xoa'](phim);veTrang();veGhe();veCho();veGio();luoi();dong();
+function veHet(){P[tuDk(phim.kind)||phim.kind==='nhung'?'nap':'xoa'](phim);$('rap').classList.toggle('tudo',phim.kind==='nhung');veTrang();veGhe();veCho();veGio();luoi();dong();
   const d=duoc();for(const i of['blui','btoi','bplay','thanh'])$(i).disabled=!d||phim.kind==='none';$('bphim').hidden=!d;$('chu').hidden=!laChu;$('call').checked=opt.all;$('clock').checked=opt.khoa}
 function veTrang(){$('tphim').textContent=phim.kind==='none'?'Chưa chọn phim':phim.ten;
   $('tphong').textContent=!laChu&&vaoRoi&&!(hc&&hc.open)?'Mất kết nối, đang nối lại…':'Phòng '+ma+', '+ds.length+' người'+(opt.khoa?', đang khóa':'')}
@@ -2816,27 +2858,29 @@ function veGhe(){
     e.setAttribute('aria-label',p.ten+(p.mic?', mic mở':', mic tắt'))}
   const t=ds.find(p=>p.id===toiId);$('san').setAttribute('aria-pressed',!!t?.san);$('san').hidden=phim.chay||phim.kind==='none'}
 let mCho='';
-function veCho(){const c=$('cho'),k=phim.kind;c.hidden=k==='yt'||k==='file';if(c.hidden){mCho='';return}
-  let so='',tren='',duoi='',nut='';
+function veCho(){const c=$('cho'),k=phim.kind;const cd=(phim.at-hNow())/1000;c.hidden=tuDk(k)||k==='nhung'&&!(phim.chay&&cd>-2.5);if(c.hidden){mCho='';return}
+  let so='',tren='',duoi='',nut='';const s0=Math.ceil(cd);
   if(k==='none'){tren=duoc()?'Chọn phim để bắt đầu':'Chờ chủ phòng chọn phim';duoi='Trong lúc chờ, bình luận và mic dùng được rồi.';nut=duoc()?'Chọn phim':''}
   else{const s=Math.ceil((phim.at-hNow())/1000);tren=phim.ten;
     if(phim.chay&&s>0){so=s;duoi='Để tay sẵn trên nút play'}
     else if(phim.chay&&hNow()-phim.at<2500){so='Play!';duoi='Bấm play trên máy của bạn ngay bây giờ'}
     else if(phim.chay){so=fmt(dich());duoi='Phim của bạn phải đang ở mốc này'}
     else{so=fmt(phim.pos);const n=ds.filter(p=>p.san).length;duoi='Mở phim, để sẵn ở mốc này. '+n+'/'+ds.length+' người sẵn sàng.';nut=duoc()?'Đếm ngược':''}}
-  const m=[so,tren,duoi,nut].join('|');if(m===mCho)return;mCho=m;
+  const mo=k==='rieng'&&!(phim.chay&&s0>0)&&appCua(phim.mo);const m=[so,tren,duoi,nut,mo].join('|');if(m===mCho)return;mCho=m;
   c.replaceChildren(...[tren&&el('b','',tren),so!==''&&el('div','so',so),duoi&&el('p','',duoi)].filter(Boolean));
-  if(nut){const b=el('button','nut chinh',nut);b.onclick=e=>{e.stopPropagation();k==='none'?moPhim():gui({t:'dk',a:'play'})};c.append(b)}}
+  const hg=el('div','hgn');if(mo||nut)c.append(hg);
+  if(mo){const a=el('a','nut '+(nut?'phu':'chinh'),'Mở '+mo);a.href=phim.mo;a.target='_blank';a.rel='noopener noreferrer';if(nut)a.style.color='var(--chu)';a.onclick=e=>e.stopPropagation();hg.append(a)}
+  if(nut){const b=el('button','nut chinh',nut);b.onclick=e=>{e.stopPropagation();k==='none'?moPhim():gui({t:'dk',a:'play'})};hg.append(b)}}
 let keo=false;
-function veGio(){const r=phim.kind==='rieng',d=r?0:P.dai(),t=dich();
+function veGio(){const r=dem(phim.kind),d=r?0:P.dai(),t=dich();
   $('gio').textContent=phim.kind==='none'?'':fmt(t)+(d?' / '+fmt(d):'');$('thanh').hidden=r||phim.kind==='none';
   if(!keo&&d){$('thanh').value=t/d*1000;$('thanh').style.setProperty('--p',t/d*100+'%')}
   $('bplay').querySelector('use').setAttribute('href',phim.chay?'#pause':'#play');$('bplay').setAttribute('aria-label',phim.chay?'Dừng':'Phát');
-  $('kip').hidden=!(P.san&&phim.chay&&(phim.kind==='yt'||phim.kind==='file'));
-  if(phim.kind==='rieng')veCho()}
+  $('kip').hidden=!(P.san&&phim.chay&&tuDk(phim.kind));
+  if(r)veCho()}
 function veTin(m,im){const c=$('chat'),day=c.scrollHeight-c.scrollTop-c.clientHeight<80;const p=el('p',m.he?'he':'');
   if(m.he)p.textContent=str(m.text,200);else{const b=el('b','',str(m.ten,20));b.style.color=MAU.includes(m.mau)?m.mau:MAU[0];p.append(b,' ',str(m.text,300));
-    if(typeof m.luc==='number'){const g=el('button','',fmt(m.luc));g.type='button';g.title='Tua tới đoạn này';g.onclick=()=>{if(duoc()&&phim.kind!=='rieng')gui({t:'dk',a:'tua',pos:m.luc})};p.append(g)}
+    if(typeof m.luc==='number'){const g=el('button','',fmt(m.luc));g.type='button';g.title='Tua tới đoạn này';g.onclick=()=>{if(duoc()&&!dem(phim.kind))gui({t:'dk',a:'tua',pos:m.luc})};p.append(g)}
     if(!im){const n=p.cloneNode(true);n.querySelector('button')?.remove();$('noi').append(n);while($('noi').children.length>3)$('noi').firstChild.remove();setTimeout(()=>n.remove(),7000)}}
   c.append(p);while(c.children.length>200)c.firstChild.remove();if(day||im)c.scrollTop=c.scrollHeight}
 function tha(e){if(!EMO.includes(e)||$('bay').children.length>40)return;const s=el('span','',e);s.style.left=8+Math.random()*80+'%';$('bay').append(s);setTimeout(()=>s.remove(),3000)}
@@ -2861,9 +2905,13 @@ addEventListener('keydown',e=>{if(!vaoRoi||e.target.closest('input,button,dialog
 
 document.querySelectorAll('[data-dong]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
-const moPhim=()=>{$('llink').hidden=true;$('dphim').showModal()};$('bphim').onclick=moPhim;
-$('blink').onclick=()=>{const l=$('link').value.trim();if(!l||!doiNguon(l,'')){$('llink').textContent='Link này chưa dùng được. Cần link YouTube, hoặc link kết thúc bằng .mp4, .webm.';$('llink').hidden=false;return}gui({t:'dk',a:'nap',link:l});$('link').value='';$('dphim').close()};
-$('brieng').onclick=()=>{gui({t:'dk',a:'nap',ten:$('trieng').value.trim()||'Phim của phòng'});$('trieng').value='';$('dphim').close()};
+const GOI=$('llink').textContent,noiLink=(t,sai)=>{$('llink').textContent=t||GOI;$('llink').classList.toggle('sai',!!sai)};
+const moPhim=()=>{noiLink('');$('dphim').showModal()};$('bphim').onclick=moPhim;
+$('link').oninput=()=>{const s=doiNguon($('link').value,'');noiLink(moTa(s),s&&s.loi&&$('link').value.length>8)};
+$('flink').onsubmit=async e=>{e.preventDefault();const l=$('link').value.trim(),s=doiNguon(l,'');if(!s)return noiLink('Dán link vào ô trên nha.',true);if(s.loi)return noiLink(s.loi,true);
+  if(s.thu){$('blink').disabled=true;noiLink('Đang thử link…');const ok=await thuVideo(s.ref);$('blink').disabled=false;if(!ok)return noiLink('Link này là trang web, không phải video, nên phòng không phát được. Lấy link YouTube, TikTok, Vimeo, Facebook, Drive hoặc link thẳng tới file video nha.',true)}
+  gui({t:'dk',a:'nap',link:l});$('link').value='';$('dphim').close();if(s.kind==='nhung')bao('Bấm nút phát ở dưới để phòng đếm ngược, rồi mọi người cùng bấm play trên video.',7000)};
+$('frieng').onsubmit=e=>{e.preventDefault();gui({t:'dk',a:'nap',ten:$('trieng').value.trim()||'Phim của phòng'});$('trieng').value='';$('dphim').close()};
 if(KHO_PHIM.length){$('kho').append(el('label','','Kho phim'));for(const k of KHO_PHIM){const b=el('button','nut phu',k.ten);b.onclick=()=>{gui({t:'dk',a:'nap',link:k.link,ten:k.ten});$('dphim').close()};$('kho').append(b)}}
 const linkMoi=()=>location.href.split('#')[0]+'#'+ma;
 function moMoi(){$('mma').textContent=ma;$('lk').textContent=linkMoi();const q=qrcode(0,'M');q.addData(linkMoi());q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:0});$('bshare').hidden=!navigator.share;$('dmoi').showModal()}
